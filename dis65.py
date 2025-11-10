@@ -885,6 +885,12 @@ def get_instructions(cpu):
 
 
 class ByteBlock:
+    '''A section of non-instruction bytes in disassembly.
+
+    data: The raw bytes of the instruction.
+
+    Supports len() and str().
+    '''
     def __init__(self, data):
         self.data = data
 
@@ -896,6 +902,15 @@ class ByteBlock:
 
 
 class Instruction:
+    '''An instruction in disassembly.
+
+    data: The raw bytes of the instruction.
+    instr: The name of the instruction.
+    addrmode: A string representation of the addressing mode of the
+        instruction.
+
+    Supports len() and str().
+    '''
     def __init__(self, data, instr, addrmode):
         self.data = data
         self.instr = instr
@@ -911,6 +926,13 @@ class Instruction:
 
 
 class Disassembly:
+    '''The results of disassembly.
+
+    cpu: The CPU, as a string.
+    address: The starting address of the disassembly.
+    contents: A list of ByteBlock or Instruction objects, in order of
+        appearance.
+    '''
     def __init__(self, cpu, address):
         self.cpu = cpu
         self.address = address
@@ -924,6 +946,17 @@ class Disassembly:
 
 
 def find_end_of_basic(data, address):
+    '''Finds the index of the next byte after the end of the BASIC part of a
+    Commodore PRG.
+
+    Args:
+        data: The data, not including the PRG starting address.
+        address: The starting address, typically $0800 (C64) or $2001
+            (C65/MEGA65).
+
+    Returns:
+        The index of the next byte after the end of the BASIC part.
+    '''
     cur_idx = 0
     while cur_idx < len(data):
         next_addr = data[cur_idx + 1] << 8 | data[cur_idx]
@@ -934,6 +967,19 @@ def find_end_of_basic(data, address):
 
 
 def disassemble(data, cpu, address, offset=0, basic=None):
+    '''Disassembles binary data into a Disassembly data structure.
+
+    Args:
+        data: The binary data to disassemble, not including a PRG header.
+        cpu: The string ID of the CPU: 6502, 65C02, 65CE02, 45GS02.
+        address: The starting address of the binary data.
+        offset: The offset of the first instruction to disassemble.
+        basic: If True and offset == 0, calculate the offset by assuming
+            the data starts with BASIC code.
+
+    Returns:
+        The populated Disassembly data structure.
+    '''
     result = Disassembly(cpu, address)
 
     if offset == 0 and basic is not None:
@@ -965,6 +1011,22 @@ def disassemble(data, cpu, address, offset=0, basic=None):
 def disassemble_file(
         filename, cpu='45GS02', address=None,
         is_prg=None, offset=0, basic=None):
+    '''Disassembles a file into a Disassembly data structure.
+
+    Args:
+        filename: The name of the file to disassemble.
+        cpu: The string ID of the CPU: 6502, 65C02, 65CE02, 45GS02.
+        address: The starting address of the binary data, or None
+            to derive it from a PRG-format file.
+        is_prg: Force the assumption that this is/is not a PRG-format file.
+            If None, derive it from the filename extension.
+        offset: The offset of the first instruction to disassemble.
+        basic: If True and offset == 0, calculate the offset by assuming
+            the data starts with BASIC code.
+
+    Returns:
+        The populated Disassembly data structure.
+    '''
     with open(filename, 'rb') as f:
         if is_prg:
             prg_header = f.read(2)
