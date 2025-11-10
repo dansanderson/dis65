@@ -288,7 +288,7 @@ FD   SBC $nnnn,X
 FE   INC $nnnn,X
 FF   ISC $nnnn,X
 ''',
-    '65C02': '''
+    '65c02': '''
 00   BRK
 01   ORA ($nn,X)
 02   ILL
@@ -546,7 +546,7 @@ FD   SBC $nnnn,X
 FE   INC $nnnn,X
 FF   BBS7 $nn,$rr
 ''',
-    '65CE02': '''
+    '65ce02': '''
 00   BRK
 01   ORA ($nn,X)
 02   CLE
@@ -859,7 +859,7 @@ def get_instructions(cpu):
     The disassembler handles 45GS02 prefix codes separately.
 
     Args:
-        cpu: '6502', '6502ill', '65C02', '65CE02', or '45GS02'.
+        cpu: '6502', '6502ill', '65c02', '65ce02', or '45gs02'.
 
     Returns:
         Map of opcode byte to (instruction name, address mode, instruction
@@ -867,10 +867,10 @@ def get_instructions(cpu):
     '''
     if cpu == '6502' or cpu == '6502ill':
         txt = INSTRUCTIONS_TXT['6502']
-    elif cpu == '65C02':
-        txt = INSTRUCTIONS_TXT['65C02']
-    elif cpu == '65CE02' or cpu == '45GS02':
-        txt = INSTRUCTIONS_TXT['65CE02']
+    elif cpu == '65c02':
+        txt = INSTRUCTIONS_TXT['65c02']
+    elif cpu == '65ce02' or cpu == '45gs02':
+        txt = INSTRUCTIONS_TXT['65ce02']
     else:
         raise ValueError('Unknown CPU')
 
@@ -898,7 +898,7 @@ class ByteBlock:
         return len(self.data)
 
     def __str__(self):
-        return ('ByteBlock(' + ' '.join(hex(b)[2:] for b in self.data) + ')')
+        return ('ByteBlock(' + ' '.join(f'{b:02x}' for b in self.data) + ')')
 
 
 class Instruction:
@@ -921,8 +921,8 @@ class Instruction:
 
     def __str__(self):
         return (
-            'Instruction(' + ' '.join(hex(b)[2:] for b in self.data) + ': ' +
-            self.instr + ' ' + self.addrmode + ')')
+            'Instruction(' + ' '.join(f'{b:02x}' for b in self.data) + ': ' +
+            self.instr + (' ' if self.addrmode else '') + self.addrmode + ')')
 
 
 class Disassembly:
@@ -1003,13 +1003,13 @@ def disassemble(data, cpu, address, offset=0, basic=None):
             result.add_bytes(data[cur_idx:cur_idx + 1])
             cur_idx += 1
 
-    # TODO: if cpu == '45GS02': rewrite prefix sequences
+    # TODO: if cpu == '45gs02': rewrite prefix sequences
 
     return result
 
 
 def disassemble_file(
-        filename, cpu='45GS02', address=None,
+        filename, cpu='45gs02', address=None,
         is_prg=None, offset=0, basic=None):
     '''Disassembles a file into a Disassembly data structure.
 
@@ -1115,8 +1115,8 @@ def main(argv=None):
         help='Offset from start of file to begin disassembly. Default is 0.')
 
     parser.add_argument(
-        '--cpu', choices=['6502', '6502ill', '65C02', '65CE02', '45GS02'],
-        default='45GS02', help='The CPU to assume. Default is 45GS02.')
+        '--cpu', choices=['6502', '6502ill', '65c02', '65ce02', '45gs02'],
+        default='45gs02', help='The CPU to assume. Default is 45gs02.')
 
     parser.add_argument(
         '--basic', choices=['2', '65'],

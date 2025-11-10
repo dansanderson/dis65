@@ -1,0 +1,427 @@
+
+; ******** Source: everyopcode.asm
+     1                          !cpu m65
+     2                          !to "everyopcode",cbm
+     3                          
+     4                          *=$2001
+     5  2001 12200a00fe022030...!8 $12,$20,$0a,$00,$fe,$02,$20,$30,$3a,$9e,$20
+     6  200c 2432303134         !pet "$2014"
+     7  2011 000000             !8 $00,$00,$00
+     8                          
+     9                          primm = $ff7d
+    10                          
+    11  2014 207dff             jsr primm
+    12  2017 45564552594f5043...!pet "everyopcode demonstrates that easyasm assembles every 45gs02 instruction",13
+    13  2060 535550504f525445...!pet "supported by acme. it does not execute the code.",13,13,0
+    14  2093 60                 rts
+    15                          
+    16                          imm8 = 7
+    17                          imm16 = 257
+    18                          zp = $fc
+    19                          abs16 = $d020
+    20                          o8 = 13
+    21                          
+    22  2094 6907               adc #imm8
+    23  2096 71fc               adc (zp), y
+    24  2098 72fc               adc (zp), z
+    25  209a 61fc               adc (zp, x)
+    26  209c ea72fc             adc [zp], z
+    27  209f 6d20d0             adc abs16
+    28  20a2 7d20d0             adc abs16, x
+    29  20a5 7920d0             adc abs16, y
+    30  20a8 65fc               adc zp
+    31  20aa 75fc               adc zp, x
+    32  20ac 424272fc           adcq (zp)
+    33                          ;  adcq (zp), y
+    34                          ;  adcq (zp, x)
+    35  20b0 4242ea72fc         adcq [zp]
+    36  20b5 42426d20d0         adcq abs16
+    37                          ;  adcq abs16, x
+    38                          ;  adcq abs16, y
+    39  20ba 424265fc           adcq zp
+    40                          ;  adcq zp, x
+    41  20be 2907               and #imm8
+    42  20c0 31fc               and (zp), y
+    43  20c2 32fc               and (zp), z
+    44  20c4 21fc               and (zp, x)
+    45  20c6 ea32fc             and [zp], z
+    46  20c9 2d20d0             and abs16
+    47  20cc 3d20d0             and abs16, x
+    48  20cf 3920d0             and abs16, y
+    49  20d2 25fc               and zp
+    50  20d4 35fc               and zp, x
+    51  20d6 424232fc           andq (zp)
+    52                          ;  andq (zp), y
+    53                          ;  andq (zp, x)
+    54  20da 4242ea32fc         andq [zp]
+    55  20df 42422d20d0         andq abs16
+    56                          ;  andq abs16, x
+    57                          ;  andq abs16, y
+    58  20e4 424225fc           andq zp
+    59                          ;  andq zp, x
+    60  20e8 0a                 asl
+    61  20e9 0e20d0             asl abs16
+    62  20ec 1e20d0             asl abs16, x
+    63  20ef 06fc               asl zp
+    64  20f1 16fc               asl zp, x
+    65  20f3 42420a             aslq
+    66  20f6 42420e20d0         aslq abs16
+    67  20fb 42421e20d0         aslq abs16, x
+    68  2100 424206fc           aslq zp
+    69  2104 424216fc           aslq zp, x
+    70  2108 43                 asr
+    71  2109 44fc               asr zp
+    72  210b 54fc               asr zp, x
+    73  210d cb20d0             asw abs16
+    74                          aug
+    75                          l0:
+    76  2110 0ffcfd             bbr0 zp, l0
+    77                          l1:
+    78  2113 1ffcfd             bbr1 zp, l1
+    79                          l2:
+    80  2116 2ffcfd             bbr2 zp, l2
+    81                          l3:
+    82  2119 3ffcfd             bbr3 zp, l3
+    83                          l4:
+    84  211c 4ffcfd             bbr4 zp, l4
+    85                          l5:
+    86  211f 5ffcfd             bbr5 zp, l5
+    87                          l6:
+    88  2122 6ffcfd             bbr6 zp, l6
+    89                          l7:
+    90  2125 7ffcfd             bbr7 zp, l7
+    91                          l8:
+    92  2128 8ffcfd             bbs0 zp, l8
+    93                          l9:
+    94  212b 9ffcfd             bbs1 zp, l9
+    95                          l10:
+    96  212e affcfd             bbs2 zp, l10
+    97                          l11:
+    98  2131 bffcfd             bbs3 zp, l11
+    99                          l12:
+   100  2134 cffcfd             bbs4 zp, l12
+   101                          l13:
+   102  2137 dffcfd             bbs5 zp, l13
+   103                          l14:
+   104  213a effcfd             bbs6 zp, l14
+   105                          l15:
+   106  213d fffcfd             bbs7 zp, l15
+   107                          l16:
+   108  2140 93feff             lbcc l16
+   109                          l17:
+   110  2143 90fe               bcc l17
+   111                          l18:
+   112  2145 b3feff             lbcs l18
+   113                          l19:
+   114  2148 b0fe               bcs l19
+   115                          l20:
+   116  214a f3feff             lbeq l20
+   117                          l21:
+   118  214d f0fe               beq l21
+   119  214f 8907               bit #imm8
+   120  2151 2c20d0             bit abs16
+   121  2154 3c20d0             bit abs16, x
+   122  2157 24fc               bit zp
+   123  2159 34fc               bit zp, x
+   124                          l22:
+   125  215b 33feff             lbmi l22
+   126                          l23:
+   127  215e 30fe               bmi l23
+   128                          l24:
+   129  2160 d3feff             lbne l24
+   130                          l25:
+   131  2163 d0fe               bne l25
+   132                          l26:
+   133  2165 13feff             lbpl l26
+   134                          l27:
+   135  2168 10fe               bpl l27
+   136                          l28:
+   137  216a 83feff             lbra l28
+   138                          l29:
+   139  216d 80fe               bra l29
+   140  216f 00                 brk
+   141                          l30:
+   142  2170 63feff             bsr l30
+   143                          l31:
+   144  2173 53feff             lbvc l31
+   145                          l32:
+   146  2176 50fe               bvc l32
+   147                          l33:
+   148  2178 73feff             lbvs l33
+   149                          l34:
+   150  217b 70fe               bvs l34
+   151  217d 18                 clc
+   152  217e d8                 cld
+   153  217f 02                 cle
+   154  2180 58                 cli
+   155  2181 b8                 clv
+   156  2182 c907               cmp #imm8
+   157  2184 d1fc               cmp (zp), y
+   158  2186 d2fc               cmp (zp), z
+   159  2188 c1fc               cmp (zp, x)
+   160  218a ead2fc             cmp [zp], z
+   161  218d cd20d0             cmp abs16
+   162  2190 dd20d0             cmp abs16, x
+   163  2193 d920d0             cmp abs16, y
+   164  2196 c5fc               cmp zp
+   165  2198 d5fc               cmp zp, x
+   166                          ; cmpq (zp)  ; Alternate spelling to cpq
+   167  219a 4242d2fc           cpq (zp)
+   168                          ;  cpq (zp), y
+   169                          ;  cpq (zp, x)
+   170  219e 4242ead2fc         cpq [zp]
+   171  21a3 4242cd20d0         cpq abs16
+   172                          ;  cpq abs16, x
+   173                          ;  cpq abs16, y
+   174  21a8 4242c5fc           cpq zp
+   175                          ;  cpq zp, x
+   176  21ac e007               cpx #imm8
+   177  21ae ec20d0             cpx abs16
+   178  21b1 e4fc               cpx zp
+   179  21b3 c007               cpy #imm8
+   180  21b5 cc20d0             cpy abs16
+   181  21b8 c4fc               cpy zp
+   182  21ba c207               cpz #imm8
+   183  21bc dc20d0             cpz abs16
+   184  21bf d4fc               cpz zp
+   185  21c1 3a                 dec
+   186  21c2 ce20d0             dec abs16
+   187  21c5 de20d0             dec abs16, x
+   188  21c8 c6fc               dec zp
+   189  21ca d6fc               dec zp, x
+   190  21cc 42423a             deq
+   191  21cf 4242ce20d0         deq abs16
+   192  21d4 4242de20d0         deq abs16, x
+   193  21d9 4242c6fc           deq zp
+   194  21dd 4242d6fc           deq zp, x
+   195  21e1 c3fc               dew zp
+   196  21e3 ca                 dex
+   197  21e4 88                 dey
+   198  21e5 3b                 dez
+   199  21e6 4907               eor #imm8
+   200  21e8 51fc               eor (zp), y
+   201  21ea 52fc               eor (zp), z
+   202  21ec 41fc               eor (zp, x)
+   203  21ee ea52fc             eor [zp], z
+   204  21f1 4d20d0             eor abs16
+   205  21f4 5d20d0             eor abs16, x
+   206  21f7 5920d0             eor abs16, y
+   207  21fa 45fc               eor zp
+   208  21fc 55fc               eor zp, x
+   209  21fe 424252fc           eorq (zp)
+   210                          ;  eorq (zp), y
+   211                          ;  eorq (zp, x)
+   212  2202 4242ea52fc         eorq [zp]
+   213  2207 42424d20d0         eorq abs16
+   214                          ;  eorq abs16, x
+   215                          ;  eorq abs16, y
+   216  220c 424245fc           eorq zp
+   217                          ;  eorq zp, x
+   218  2210 1a                 inc
+   219  2211 ee20d0             inc abs16
+   220  2214 fe20d0             inc abs16, x
+   221  2217 e6fc               inc zp
+   222  2219 f6fc               inc zp, x
+   223  221b 42421a             inq
+   224  221e 4242ee20d0         inq abs16
+   225  2223 4242fe20d0         inq abs16, x
+   226  2228 4242e6fc           inq zp
+   227  222c 4242f6fc           inq zp, x
+   228  2230 e3fc               inw zp
+   229  2232 e8                 inx
+   230  2233 c8                 iny
+   231  2234 1b                 inz
+   232  2235 6c20d0             jmp (abs16)
+   233  2238 7c20d0             jmp (abs16, x)
+   234  223b 4c20d0             jmp abs16
+   235  223e 2220d0             jsr (abs16)
+   236  2241 2320d0             jsr (abs16, x)
+   237  2244 2020d0             jsr abs16
+   238  2247 a907               lda #imm8
+   239  2249 e20d               lda (o8, sp), y
+   240  224b b1fc               lda (zp), y
+   241  224d b2fc               lda (zp), z
+   242  224f a1fc               lda (zp, x)
+   243  2251 eab2fc             lda [zp], z
+   244  2254 ad20d0             lda abs16
+   245  2257 bd20d0             lda abs16, x
+   246  225a b920d0             lda abs16, y
+   247  225d a5fc               lda zp
+   248  225f b5fc               lda zp, x
+   249  2261 4242b2fc           ldq (zp)
+   250                          ;  ldq (zp), y
+   251                          ;  ldq (zp, sp), y
+   252                          ;  ldq (zp, x)
+   253  2265 4242eab2fc         ldq [zp]
+   254  226a 4242ad20d0         ldq abs16
+   255                          ;  ldq abs16, x
+   256                          ;  ldq abs16, y
+   257  226f 4242a5fc           ldq zp
+   258                          ;  ldq zp, x
+   259  2273 a207               ldx #imm8
+   260  2275 ae20d0             ldx abs16
+   261  2278 be20d0             ldx abs16, y
+   262  227b a6fc               ldx zp
+   263  227d b6fc               ldx zp, y
+   264  227f a007               ldy #imm8
+   265  2281 ac20d0             ldy abs16
+   266  2284 bc20d0             ldy abs16, x
+   267  2287 a4fc               ldy zp
+   268  2289 b4fc               ldy zp, x
+   269  228b a307               ldz #imm8
+   270  228d ab20d0             ldz abs16
+   271  2290 bb20d0             ldz abs16, x
+   272  2293 4a                 lsr
+   273  2294 4e20d0             lsr abs16
+   274  2297 5e20d0             lsr abs16, x
+   275  229a 46fc               lsr zp
+   276  229c 56fc               lsr zp, x
+   277  229e 42424a             lsrq
+   278  22a1 42424e20d0         lsrq abs16
+   279  22a6 42425e20d0         lsrq abs16, x
+   280  22ab 424246fc           lsrq zp
+   281  22af 424256fc           lsrq zp, x
+   282  22b3 42                 neg
+   283  22b4 0907               ora #imm8
+   284  22b6 11fc               ora (zp), y
+   285  22b8 12fc               ora (zp), z
+   286  22ba 01fc               ora (zp, x)
+   287  22bc ea12fc             ora [zp], z
+   288  22bf 0d20d0             ora abs16
+   289  22c2 1d20d0             ora abs16, x
+   290  22c5 1920d0             ora abs16, y
+   291  22c8 05fc               ora zp
+   292  22ca 15fc               ora zp, x
+   293  22cc 424212fc           orq (zp)
+   294                          ;  orq (zp), y
+   295                          ;  orq (zp, x)
+   296  22d0 4242ea12fc         orq [zp]
+   297  22d5 42420d20d0         orq abs16
+   298                          ;  orq abs16, x
+   299                          ;  orq abs16, y
+   300  22da 424205fc           orq zp
+   301                          ;  orq zp, x
+   302  22de 48                 pha
+   303  22df 08                 php
+   304  22e0 f40101             phw #imm16
+   305  22e3 fc20d0             phw abs16
+   306  22e6 da                 phx
+   307  22e7 5a                 phy
+   308  22e8 db                 phz
+   309  22e9 68                 pla
+   310  22ea 28                 plp
+   311  22eb fa                 plx
+   312  22ec 7a                 ply
+   313  22ed fb                 plz
+   314  22ee 07fc               rmb0 zp
+   315  22f0 17fc               rmb1 zp
+   316  22f2 27fc               rmb2 zp
+   317  22f4 37fc               rmb3 zp
+   318  22f6 47fc               rmb4 zp
+   319  22f8 57fc               rmb5 zp
+   320  22fa 67fc               rmb6 zp
+   321  22fc 77fc               rmb7 zp
+   322  22fe 2a                 rol
+   323  22ff 2e20d0             rol abs16
+   324  2302 3e20d0             rol abs16, x
+   325  2305 26fc               rol zp
+   326  2307 36fc               rol zp, x
+   327  2309 42422a             rolq
+   328  230c 42422e20d0         rolq abs16
+   329  2311 42423e20d0         rolq abs16, x
+   330  2316 424226fc           rolq zp
+   331  231a 424236fc           rolq zp, x
+   332  231e 6a                 ror
+   333  231f 6e20d0             ror abs16
+   334  2322 7e20d0             ror abs16, x
+   335  2325 66fc               ror zp
+   336  2327 76fc               ror zp, x
+   337  2329 42426a             rorq
+   338  232c 42426e20d0         rorq abs16
+   339  2331 42427e20d0         rorq abs16, x
+   340  2336 424266fc           rorq zp
+   341  233a 424276fc           rorq zp, x
+   342  233e eb20d0             row abs16
+   343  2341 40                 rti
+   344  2342 6207               rtn #imm8
+   345                          ; rts #imm8  ; Alternate spelling for rtn #imm8
+   346  2344 60                 rts
+   347  2345 e907               sbc #imm8
+   348  2347 f1fc               sbc (zp), y
+   349  2349 f2fc               sbc (zp), z
+   350  234b e1fc               sbc (zp, x)
+   351  234d eaf2fc             sbc [zp], z
+   352  2350 ed20d0             sbc abs16
+   353  2353 fd20d0             sbc abs16, x
+   354  2356 f920d0             sbc abs16, y
+   355  2359 e5fc               sbc zp
+   356  235b f5fc               sbc zp, x
+   357  235d 4242f2fc           sbcq (zp)
+   358                          ;  sbcq (zp), y
+   359                          ;  sbcq (zp, x)
+   360  2361 4242eaf2fc         sbcq [zp]
+   361  2366 4242ed20d0         sbcq abs16
+   362                          ;  sbcq abs16, x
+   363                          ;  sbcq abs16, y
+   364  236b 4242e5fc           sbcq zp
+   365                          ;  sbcq zp, x
+   366  236f 38                 sec
+   367  2370 f8                 sed
+   368  2371 03                 see
+   369  2372 78                 sei
+   370  2373 87fc               smb0 zp
+   371  2375 97fc               smb1 zp
+   372  2377 a7fc               smb2 zp
+   373  2379 b7fc               smb3 zp
+   374  237b c7fc               smb4 zp
+   375  237d d7fc               smb5 zp
+   376  237f e7fc               smb6 zp
+   377  2381 f7fc               smb7 zp
+   378  2383 820d               sta (o8, sp), y
+   379  2385 91fc               sta (zp), y
+   380  2387 92fc               sta (zp), z
+   381  2389 81fc               sta (zp, x)
+   382  238b ea92fc             sta [zp], z
+   383  238e 8d20d0             sta abs16
+   384  2391 9d20d0             sta abs16, x
+   385  2394 9920d0             sta abs16, y
+   386  2397 85fc               sta zp
+   387  2399 95fc               sta zp, x
+   388  239b 424292fc           stq (zp)
+   389                          ;  stq (zp), y
+   390                          ;  stq (zp, sp), y
+   391                          ;  stq (zp, x)
+   392  239f 4242ea92fc         stq [zp]
+   393  23a4 42428d20d0         stq abs16
+   394                          ;  stq abs16, x
+   395                          ;  stq abs16, y
+   396  23a9 424285fc           stq zp
+   397                          ;  stq zp, x
+   398  23ad 8e20d0             stx abs16
+   399  23b0 9b20d0             stx abs16, y
+   400  23b3 86fc               stx zp
+   401  23b5 96fc               stx zp, y
+   402  23b7 8c20d0             sty abs16
+   403  23ba 8b20d0             sty abs16, x
+   404  23bd 84fc               sty zp
+   405  23bf 94fc               sty zp, x
+   406  23c1 9c20d0             stz abs16
+   407  23c4 9e20d0             stz abs16, x
+   408  23c7 64fc               stz zp
+   409  23c9 74fc               stz zp, x
+   410  23cb 5b                 tab
+   411  23cc aa                 tax
+   412  23cd a8                 tay
+   413  23ce 4b                 taz
+   414  23cf 7b                 tba
+   415  23d0 1c20d0             trb abs16
+   416  23d3 14fc               trb zp
+   417  23d5 0c20d0             tsb abs16
+   418  23d8 04fc               tsb zp
+   419  23da ba                 tsx
+   420  23db 0b                 tsy
+   421  23dc 8a                 txa
+   422  23dd 9a                 txs
+   423  23de 98                 tya
+   424  23df 2b                 tys
+   425  23e0 6b                 tza
