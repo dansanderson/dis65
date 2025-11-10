@@ -2,7 +2,7 @@
 
 import unittest
 
-from dis65 import make_instruction_from_text, parse_addr
+from dis65 import get_instructions, make_instruction_from_text, parse_addr
 
 
 class TestDis65(unittest.TestCase):
@@ -73,6 +73,38 @@ class TestDis65(unittest.TestCase):
         # Test case 6: Invalid format
         with self.assertRaises(ValueError):
             parse_addr('xyz')
+
+    def test_get_instructions(self):
+        # Test case 1: 6502 - legal opcode
+        instr_6502 = get_instructions('6502')
+        self.assertEqual(instr_6502[0xA9], ('LDA', ' #$nn', 2))
+
+        # Test case 2: 6502 - illegal opcode should be 'ILL'
+        self.assertEqual(instr_6502[0x02], ('ILL', '', 1))
+
+        # Test case 3: 6502ill - illegal opcode should have its name
+        instr_6502ill = get_instructions('6502ill')
+        self.assertEqual(instr_6502ill[0x02], ('KIL', '', 1))
+
+        # Test case 4: 65C02 - check a 65C02-specific instruction
+        instr_65c02 = get_instructions('65C02')
+        self.assertEqual(instr_65c02[0x1A], ('INC', ' A', 1))
+
+        # Test case 5: 65CE02 - check a 65CE02-specific instruction
+        instr_65ce02 = get_instructions('65CE02')
+        self.assertEqual(instr_65ce02[0x02], ('CLE', '', 1))
+
+        # Test case 6: 45GS02 - should be same as 65CE02 for this function
+        instr_45gs02 = get_instructions('45GS02')
+        self.assertEqual(instr_45gs02[0x02], ('CLE', '', 1))
+        self.assertEqual(instr_65ce02, instr_45gs02)
+
+        # Test case 7: Invalid CPU
+        with self.assertRaises(ValueError):
+            get_instructions('z80')
+
+        # Test case 8: Check total number of opcodes
+        self.assertEqual(len(instr_6502), 256)
 
 
 if __name__ == '__main__':

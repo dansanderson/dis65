@@ -832,7 +832,7 @@ def make_instruction_from_text(txt):
     Returns:
         (code, (instr, addrmode, instrlen))
     '''
-    m = re.match(r'(..)   (\w+)\s*(.*)', txt)
+    m = re.match(r'(..)   (\w+)\s?(.*)', txt)
     if m is None:
         raise ValueError('Not an instruction line')
     code_txt, instr, addrmode = m.groups()
