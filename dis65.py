@@ -900,6 +900,22 @@ class ByteBlock:
     def __str__(self):
         return ('ByteBlock(' + ' '.join(f'{b:02x}' for b in self.data) + ')')
 
+    def to_assembler(self, assembler):
+        parts = []
+        if assembler == 'acme':
+            for i in range(0, len(self.data), 8):
+                parts.append(
+                    '!byte $' +
+                    ', $'.join(f'{b:02x}' for b in self.data[i:i+8]))
+        elif assembler == 'kickass' or assembler == 'none':
+            for i in range(0, len(self.data), 8):
+                parts.append(
+                    '.byte $' +
+                    ', $'.join(f'{b:02x}' for b in self.data[i:i+8]))
+        else:
+            raise ValueError('Unknown assembler')
+        return '\n'.join(parts)
+
 
 class Instruction:
     '''An instruction in disassembly.
@@ -924,6 +940,37 @@ class Instruction:
             'Instruction(' + ' '.join(f'{b:02x}' for b in self.data) + ': ' +
             self.instr + (' ' if self.addrmode else '') + self.addrmode + ')')
 
+    def to_assembler(self, assembler_unused):
+        addr_str = self.addrmode
+        if len(self.data) == 3:
+            addr16 = self.data[1] << 8 | self.data[2]
+            if '$nnnn' in addr_str:
+                addr_str = addr_str.replace('$nnnn', f'${addr16:04x}')
+            elif '$rrrr' in addr_str:
+                addr_str = addr_str.replace('$rrrr', f'${addr16:04x}')
+            elif '$nn,$rr' in addr_str:
+                addr_str = addr_str.replace('$nn', f'${self.data[1]:02x}')
+                addr_str = addr_str.replace('$rr', f'${self.data[2]:02x}')
+            else:
+                raise ValueError('Unknown address mode')
+        elif len(self.data) == 2:
+            addr8 = self.data[1]
+            if '$nn' in addr_str:
+                addr_str = addr_str.replace('$nn', f'${addr8:02x}')
+            elif '$rr' in addr_str:
+                addr_str = addr_str.replace('$rr', f'${addr8:02x}')
+            else:
+                raise ValueError('Unknown address mode')
+        else:
+            addr_str = ''
+
+        instr_str = self.instr.lower()
+        # TODO: assembler-specific spellings
+
+        if addr_str:
+            return f'{instr_str} {addr_str}'
+        return instr_str
+
 
 class Disassembly:
     '''The results of disassembly.
@@ -939,7 +986,8 @@ class Disassembly:
         self.contents = []
 
     def add_bytes(self, data):
-        self.contents.append(ByteBlock(data))
+        for i in range(0, len(data), 8):
+            self.contents.append(ByteBlock(data[i:i+8]))
 
     def add_instruction(self, data, instr, addrmode):
         self.contents.append(Instruction(data, instr, addrmode))
@@ -1073,15 +1121,42 @@ def make_assembler_source(disassembly_result, assembler, annotated):
         The assembler source, as a str.
     '''
     parts = []
-    # TODO: Actual assembler preamble
-    parts.append('Assembler: ' + assembler + '\n')
+
+    if assembler == 'acme':
+        acme_cpu = {
+            '6502': '6502',
+            '6502ill': 'nmos6502',
+            '65c02': '65c02',
+            '65ce02': '65ce02',
+            '45gs02': 'm65'
+        }[disassembly_result.cpu]
+        parts.append(f'!cpu {acme_cpu}\n')
+        # TODO: would be fun to put the input filename here?
+        parts.append('!to "program.prg",cbm\n')
+        parts.append(f'*=${disassembly_result.address:04x}\n\n')
+
+    elif assembler == 'kickass':
+        kickass_cpu = {
+            '6502': '_6502NoIllegals',
+            '6502ill': '_6502',
+            '65c02': '_65c02',
+            '65ce02': '_65ce02',  # Just a guess
+            '45gs02': '_45gs02'
+        }[disassembly_result.cpu]
+        parts.append(f'.cpu {kickass_cpu}\n')
+        parts.append(f'*=${disassembly_result.address:04x}\n\n')
+
+    # 'none' assembler skips the preamble
+
     cur_addr = disassembly_result.address
     for elem in disassembly_result.contents:
         if annotated:
-            data_str = ' '.join(hex(b)[2:] for b in elem.data)
+            if isinstance(elem, Instruction):
+                data_str = ' '.join(f'{b:02x}' for b in elem.data)
+            else:
+                data_str = ''
             parts.append(f'{cur_addr:04x} {data_str:9s}')
-        # TODO: Actual assembler output of ByteBlock or Instruction
-        parts.append(str(elem) + '\n')
+        parts.append(elem.to_assembler(assembler) + '\n')
         cur_addr += len(elem)
 
     return ''.join(parts)
