@@ -832,13 +832,13 @@ def make_instruction_from_text(txt):
     Returns:
         (code, (instr, addrmode, instrlen))
     '''
-    m = re.match(txt, r'(..)  (\w+)(\s.*)?')
+    m = re.match(r'(..)   (\w+)\s*(.*)', txt)
     if m is None:
         raise ValueError('Not an instruction line')
     code_txt, instr, addrmode = m.groups()
     code = int(code_txt, 16)
     instrlen = 1
-    if '$nnnn' in addrmode or '$rrrr' in addrmode:
+    if addrmode and ('$nnnn' in addrmode or '$rrrr' in addrmode):
         instrlen = 3
     else:
         if '$nn' in addrmode:
