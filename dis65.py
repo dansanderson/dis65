@@ -960,9 +960,9 @@ def find_end_of_basic(data, address):
     cur_idx = 0
     while cur_idx < len(data):
         next_addr = data[cur_idx + 1] << 8 | data[cur_idx]
-        cur_idx = next_addr - address
         if next_addr == 0:
             break
+        cur_idx = next_addr - address
     return cur_idx + 2
 
 
