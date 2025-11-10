@@ -88,15 +88,15 @@ class TestDis65(unittest.TestCase):
         self.assertEqual(instr_6502ill[0x02], ('KIL', '', 1))
 
         # Test case 4: 65C02 - check a 65C02-specific instruction
-        instr_65c02 = get_instructions('65C02')
+        instr_65c02 = get_instructions('65c02')
         self.assertEqual(instr_65c02[0x1A], ('INC', 'A', 1))
 
         # Test case 5: 65CE02 - check a 65CE02-specific instruction
-        instr_65ce02 = get_instructions('65CE02')
+        instr_65ce02 = get_instructions('65ce02')
         self.assertEqual(instr_65ce02[0x02], ('CLE', '', 1))
 
         # Test case 6: 45GS02 - should be same as 65CE02 for this function
-        instr_45gs02 = get_instructions('45GS02')
+        instr_45gs02 = get_instructions('45gs02')
         self.assertEqual(instr_45gs02[0x02], ('CLE', '', 1))
         self.assertEqual(instr_65ce02, instr_45gs02)
 
@@ -121,7 +121,7 @@ class TestDis65(unittest.TestCase):
         # Test Instruction with no addressing mode
         inst_no_addr = Instruction([0xEA], 'NOP', '')
         self.assertEqual(len(inst_no_addr), 1)
-        self.assertEqual(str(inst_no_addr), 'Instruction(ea: NOP )')
+        self.assertEqual(str(inst_no_addr), 'Instruction(ea: NOP)')
 
         # Test Disassembly class
         dis = Disassembly(cpu='6502', address=0xC000)

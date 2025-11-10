@@ -943,7 +943,7 @@ class Instruction:
     def to_assembler(self, assembler_unused):
         addr_str = self.addrmode
         if len(self.data) == 3:
-            addr16 = self.data[1] << 8 | self.data[2]
+            addr16 = self.data[2] << 8 | self.data[1]
             if '$nnnn' in addr_str:
                 addr_str = addr_str.replace('$nnnn', f'${addr16:04x}')
             elif '$rrrr' in addr_str:
