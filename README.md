@@ -30,3 +30,10 @@ python3 dis65.py --assembler acme file.prg
 
 python3 dis65.py --annotated --offset 60 file.dat
 ```
+
+Still to do:
+
+* In 45gs02 mode, disassemble `EOM` then `... ($nn),Z` as `... [$nn],Z` for Acme (or "none") or `... (($nn)),Z` for Kickass. (The ambiguous case of a genuine End-of-Map instruction followed by a `... ($nn),Z` cannot be disambiguated. The only cost is hiding the `EOM` instruction from the output.)
+* In 45gs02 mode, disassemble `NEG NEG` then certain instructions and addressing modes as "Q" register variants, being mindful of assembler-specific spellings.
+
+This is a quickie v0.1 for now, barely tested. If you find this useful, please help [report bugs and feature requests](https://github.com/dansanderson/dis65/issues)!
