@@ -2,8 +2,8 @@
 
 import unittest
 
-from dis65 import (Disassembly, ByteBlock, Instruction, get_instructions,
-                   make_instruction_from_text, parse_addr)
+from dis65 import (Disassembly, ByteBlock, Instruction, find_end_of_basic,
+                   get_instructions, make_instruction_from_text, parse_addr)
 
 
 class TestDis65(unittest.TestCase):
@@ -136,6 +136,39 @@ class TestDis65(unittest.TestCase):
         dis.add_instruction([0xA9, 0xFF], 'LDA', '#$nn')
         self.assertIsInstance(dis.contents[1], Instruction)
         self.assertEqual(dis.contents[1].data, [0xA9, 0xFF])
+
+    def test_find_end_of_basic(self):
+        # Address for BASIC 65
+        address = 0x2001
+
+        # Test case 1: One line of BASIC
+        # 0x2001: 09 20 -> next line is at $2009
+        # 0x2003: 0A 00 -> line number 10
+        # 0x2005: 99 22 48 49 22 00 -> SYS "HI"
+        # 0x2009: 00 00 -> end of basic
+        # Machine code starts at $200B (index 10)
+        one_line_data = bytes([
+            0x09, 0x20, 0x0A, 0x00, 0x99, 0x22, 0x48, 0x49, 0x22, 0x00,
+            0x00, 0x00, 0xA9, 0xFF, 0x8D, 0x00, 0xD0
+        ])
+        self.assertEqual(find_end_of_basic(one_line_data, address), 12)
+
+        # Test case 2: Multi-line BASIC program
+        # 0x2001: 09 20 -> next line is at $2009
+        # ... (line 1)
+        # 0x2009: 12 20 -> next line is at $2012
+        # ... (line 2)
+        # 0x2012: 00 00 -> end of basic
+        multi_line_data = bytes([
+            0x09, 0x20, 0x0A, 0x00, 0x99, 0x22, 0x48, 0x49, 0x22, 0x00, # Line 1
+            0x12, 0x20, 0x14, 0x00, 0x99, 0x22, 0x42, 0x59, 0x45, 0x22, 0x00, # Line 2
+            0x00, 0x00, 0xA9, 0xFF
+        ])
+        self.assertEqual(find_end_of_basic(multi_line_data, address), 23)
+
+        # Test case 3: No BASIC, just the end-of-program marker
+        no_basic_data = bytes([0x00, 0x00, 0xA9, 0x01])
+        self.assertEqual(find_end_of_basic(no_basic_data, address), 2)
 
 
 if __name__ == '__main__':
