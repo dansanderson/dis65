@@ -1040,12 +1040,23 @@ def redisassemble_45gs02(dis):
             prefix = item.instr
         elif item.instr == 'NEG' and prefix == 'NEG':
             prefix = 'NEGNEG'
+        elif item.instr == 'EOM' and prefix == 'NEGNEG':
+            prefix = 'NEGNEGEOM'
         elif prefix == 'EOM' and item.addrmode == '($nn),Z':
             item.addrmode = '[$nn],Z'
             deletes.append(i-1)
             prefix = None
         elif prefix == 'NEGNEG' and item.instr in Q_INSTRS:
             item.instr = Q_INSTRS[item.instr]
+            deletes.append(i-2)
+            deletes.append(i-1)
+            prefix = None
+        elif (prefix == 'NEGNEGEOM' and
+              item.instr in Q_INSTRS and
+              item.addrmode == '($nn),Z'):
+            item.instr = Q_INSTRS[item.instr]
+            item.addrmode = '[$nn],Z'
+            deletes.append(i-3)
             deletes.append(i-2)
             deletes.append(i-1)
             prefix = None
