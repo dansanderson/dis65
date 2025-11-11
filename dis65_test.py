@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 
 import unittest
+from unittest.mock import patch, mock_open
 
 from dis65 import (Disassembly, ByteBlock, Instruction, find_end_of_basic,
-                   get_instructions, make_instruction_from_text, parse_addr)
+                   get_instructions, make_instruction_from_text, parse_addr,
+                   disassemble, make_assembler_source, disassemble_file)
 
 
 class TestDis65(unittest.TestCase):
@@ -172,6 +174,141 @@ class TestDis65(unittest.TestCase):
         # Test case 3: No BASIC, just the end-of-program marker
         no_basic_data = bytes([0x00, 0x00, 0xA9, 0x01])
         self.assertEqual(find_end_of_basic(no_basic_data, address), 2)
+
+
+class TestDis65HighLevel(unittest.TestCase):
+
+    def test_disassemble_simple(self):
+        data = bytes([0xA9, 0x42, 0x8D, 0x00, 0x02, 0xEA])
+        dis = disassemble(data, '6502', 0xC000)
+        self.assertEqual(len(dis.contents), 3)
+        self.assertIsInstance(dis.contents[0], Instruction)
+        self.assertEqual(dis.contents[0].instr, 'LDA')
+        self.assertEqual(dis.contents[0].data, bytes([0xA9, 0x42]))
+        self.assertIsInstance(dis.contents[1], Instruction)
+        self.assertEqual(dis.contents[1].instr, 'STA')
+        self.assertEqual(dis.contents[1].data, bytes([0x8D, 0x00, 0x02]))
+        self.assertIsInstance(dis.contents[2], Instruction)
+        self.assertEqual(dis.contents[2].instr, 'NOP')
+        self.assertEqual(dis.contents[2].data, bytes([0xEA]))
+
+    def test_disassemble_with_offset(self):
+        data = bytes([0xDE, 0xAD, 0xA9, 0x42])
+        dis = disassemble(data, '6502', 0xC000, offset=2)
+        self.assertEqual(len(dis.contents), 2)
+        self.assertIsInstance(dis.contents[0], ByteBlock)
+        self.assertEqual(dis.contents[0].data, bytes([0xDE, 0xAD]))
+        self.assertIsInstance(dis.contents[1], Instruction)
+        self.assertEqual(dis.contents[1].instr, 'LDA')
+        self.assertEqual(dis.contents[1].data, bytes([0xA9, 0x42]))
+
+    def test_disassemble_with_basic(self):
+        data = bytes([
+            0x0C, 0x08, 0x0A, 0x00, 0x9E, 0x20, 0x32, 0x30, 0x36, 0x31, 0x00,
+            0x00, 0x00,
+            0xA9, 0xFF
+        ])
+        dis = disassemble(data, '6502', 0x0801, basic='2')
+        self.assertEqual(len(dis.contents), 3)
+        self.assertIsInstance(dis.contents[0], ByteBlock)
+        self.assertIsInstance(dis.contents[1], ByteBlock)
+        self.assertEqual(
+            len(dis.contents[0].data) + len(dis.contents[1].data), 13)
+        self.assertIsInstance(dis.contents[2], Instruction)
+        self.assertEqual(dis.contents[2].instr, 'LDA')
+
+    def test_disassemble_illegal_opcode(self):
+        data = bytes([0x02])
+        dis = disassemble(data, '6502', 0xC000)
+        self.assertEqual(len(dis.contents), 1)
+        self.assertIsInstance(dis.contents[0], Instruction)
+        self.assertEqual(dis.contents[0].instr, 'ILL')
+
+    def test_make_assembler_source_acme(self):
+        dis = Disassembly('6502', 0xC000)
+        dis.add_instruction(bytes([0xA9, 0x42]), 'LDA', '#$nn')
+        dis.add_bytes(bytes([0xFF]))
+        source = make_assembler_source(dis, 'acme', False)
+        self.assertIn('!cpu 6502', source)
+        self.assertIn('*=$c000', source)
+        self.assertIn('lda #$42', source)
+        self.assertIn('!byte $ff', source)
+
+    def test_make_assembler_source_kickass(self):
+        dis = Disassembly('65c02', 0x8000)
+        dis.add_instruction(bytes([0x7C, 0x34, 0x12]), 'JMP', '($nnnn,X)')
+        source = make_assembler_source(dis, 'kickass', False)
+        self.assertIn('.cpu _65c02', source)
+        self.assertIn('*=$8000', source)
+        self.assertIn('jmp ($1234,X)', source)
+
+    def test_make_assembler_source_none_annotated(self):
+        dis = Disassembly('6502', 0xC000)
+        dis.add_instruction(bytes([0xA9, 0x42]), 'LDA', '#$nn')
+        dis.add_bytes(bytes([0xDE, 0xAD]))
+        source = make_assembler_source(dis, 'none', True)
+        self.assertIn('c000 a9 42    lda #$42', source)
+        self.assertIn('c002          .byte $de, $ad', source)
+
+    def test_instruction_to_assembler(self):
+        inst = Instruction(bytes([0xAD, 0x34, 0x12]), 'LDA', '$nnnn')
+        self.assertEqual(inst.to_assembler('none'), 'lda $1234')
+
+        inst = Instruction(bytes([0xA1, 0x10]), 'LDA', '($nn,X)')
+        self.assertEqual(inst.to_assembler('none'), 'lda ($10,X)')
+
+        inst = Instruction(bytes([0xB1, 0x20]), 'LDA', '($nn),Y')
+        self.assertEqual(inst.to_assembler('none'), 'lda ($20),Y')
+
+        inst = Instruction(bytes([0x90, 0xF0]), 'BCC', '$rr')
+        self.assertEqual(inst.to_assembler('none'), 'bcc $f0')
+
+        inst = Instruction(bytes([0x0F, 0x30, 0x80]), 'BBR0', '$nn,$rr')
+        self.assertEqual(inst.to_assembler('none'), 'bbr0 $30,$80')
+
+    def test_byteblock_to_assembler(self):
+        bb = ByteBlock(list(range(10)))
+        self.assertEqual(
+            bb.to_assembler('acme'),
+            '!byte $00, $01, $02, $03, $04, $05, $06, $07\n!byte $08, $09')
+        self.assertEqual(
+            bb.to_assembler('kickass'),
+            '.byte $00, $01, $02, $03, $04, $05, $06, $07\n.byte $08, $09')
+
+    @patch(
+        "builtins.open",
+        new_callable=mock_open,
+        read_data=b'\x01\x08\xa9\x42')
+    def test_disassemble_file_prg(self, mock_file):
+        dis = disassemble_file('test.prg', '6502', is_prg=True)
+        mock_file.assert_called_with('test.prg', 'rb')
+        self.assertEqual(dis.address, 0x0801)
+        self.assertEqual(len(dis.contents), 1)
+        self.assertEqual(dis.contents[0].instr, 'LDA')
+
+    @patch("builtins.open", new_callable=mock_open, read_data=b'\xa9\x42')
+    def test_disassemble_file_no_prg(self, mock_file):
+        dis = disassemble_file(
+            'test.bin', '6502', address=0xE000, is_prg=False)
+        mock_file.assert_called_with('test.bin', 'rb')
+        self.assertEqual(dis.address, 0xE000)
+        self.assertEqual(len(dis.contents), 1)
+        self.assertEqual(dis.contents[0].instr, 'LDA')
+
+    @patch("dis65.disassemble")
+    @patch(
+        "builtins.open",
+        new_callable=mock_open,
+        read_data=b'\x00\x00\xa9\x42')
+    def test_disassemble_file_basic_autodetect(
+            self, mock_file, mock_disassemble):
+        disassemble_file('test.bin', address=0x0800, is_prg=False)
+        call_args = mock_disassemble.call_args[0]
+        self.assertEqual(call_args[4], '2')
+
+        disassemble_file('test.bin', address=0x2001, is_prg=False)
+        call_args = mock_disassemble.call_args[0]
+        self.assertEqual(call_args[4], '65')
 
 
 if __name__ == '__main__':

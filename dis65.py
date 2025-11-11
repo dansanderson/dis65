@@ -942,27 +942,23 @@ class Instruction:
 
     def to_assembler(self, assembler_unused):
         addr_str = self.addrmode
-        if len(self.data) == 3:
+        # Note: order of checks matters here
+        if '$nnnn' in addr_str:
             addr16 = self.data[2] << 8 | self.data[1]
-            if '$nnnn' in addr_str:
-                addr_str = addr_str.replace('$nnnn', f'${addr16:04x}')
-            elif '$rrrr' in addr_str:
-                addr_str = addr_str.replace('$rrrr', f'${addr16:04x}')
-            elif '$nn,$rr' in addr_str:
-                addr_str = addr_str.replace('$nn', f'${self.data[1]:02x}')
-                addr_str = addr_str.replace('$rr', f'${self.data[2]:02x}')
-            else:
-                raise ValueError('Unknown address mode')
-        elif len(self.data) == 2:
+            addr_str = addr_str.replace('$nnnn', f'${addr16:04x}')
+        elif '$rrrr' in addr_str:
+            addr16 = self.data[2] << 8 | self.data[1]
+            addr_str = addr_str.replace('$rrrr', f'${addr16:04x}')
+        elif '$nn,$rr' in addr_str:
+            addr_str = addr_str.replace(
+                '$nn', f'${self.data[1]:02x}').replace(
+                    '$rr', f'${self.data[2]:02x}')
+        elif '$nn' in addr_str:
             addr8 = self.data[1]
-            if '$nn' in addr_str:
-                addr_str = addr_str.replace('$nn', f'${addr8:02x}')
-            elif '$rr' in addr_str:
-                addr_str = addr_str.replace('$rr', f'${addr8:02x}')
-            else:
-                raise ValueError('Unknown address mode')
-        else:
-            addr_str = ''
+            addr_str = addr_str.replace('$nn', f'${addr8:02x}')
+        elif '$rr' in addr_str:
+            addr8 = self.data[1]
+            addr_str = addr_str.replace('$rr', f'${addr8:02x}')
 
         instr_str = self.instr.lower()
         # TODO: assembler-specific spellings
