@@ -369,5 +369,17 @@ class TestRedisassemble45gs02(unittest.TestCase):
         self.assertEqual(dis.contents[3].instr, 'LDA')
 
 
+    def test_neg_neg_eom_q_instr_indirect_z(self):
+        dis = Disassembly('45gs02', 0xC000)
+        dis.add_instruction(bytes([0x42]), 'NEG', 'A')
+        dis.add_instruction(bytes([0x42]), 'NEG', 'A')
+        dis.add_instruction(bytes([0xEA]), 'EOM', '')
+        dis.add_instruction(bytes([0x12]), 'ORA', '($nn),Z')
+        redisassemble_45gs02(dis)
+        self.assertEqual(len(dis.contents), 1)
+        self.assertEqual(dis.contents[0].instr, 'ORQ')
+        self.assertEqual(dis.contents[0].addrmode, '[$nn],Z')
+
+
 if __name__ == '__main__':
     unittest.main()
