@@ -1010,6 +1010,51 @@ def find_end_of_basic(data, address):
     return cur_idx + 2
 
 
+Q_INSTRS = {
+    'LDA': 'LDQ',
+    'STA': 'STQ',
+    'ADC': 'ADCQ',
+    'SBC': 'SBCQ',
+    'CMP': 'CPQ',
+    'EOR': 'EORQ',
+    'AND': 'ANDQ',
+    'BIT': 'BITQ',
+    'ORA': 'ORQ',
+    'ASL': 'ASLQ',
+    'LSR': 'LSRQ',
+    'ROL': 'ROLQ',
+    'ROR': 'RORQ',
+    'INC': 'INQ',
+    'DEC': 'DEQ',
+    'NEG': 'NEGQ'
+}
+
+
+def redisassemble_45gs02(dis):
+    prefix = None
+    deletes = []
+    for i, item in enumerate(dis.contents):
+        if isinstance(item, ByteBlock):
+            prefix = None
+        elif (item.instr == 'EOM' or item.instr == 'NEG') and prefix is None:
+            prefix = item.instr
+        elif item.instr == 'NEG' and prefix == 'NEG':
+            prefix = 'NEGNEG'
+        elif prefix == 'EOM' and item.addrmode == '($nn),Z':
+            item.addrmode = '[$nn],Z'
+            deletes.append(i-1)
+            prefix = None
+        elif prefix == 'NEGNEG' and item.instr in Q_INSTRS:
+            item.instr = Q_INSTRS[item.instr]
+            deletes.append(i-2)
+            deletes.append(i-1)
+            prefix = None
+        else:
+            prefix = None
+    for i in sorted(deletes, reverse=True):
+        del dis.contents[i]
+
+
 def disassemble(data, cpu, address, offset=0, basic=None):
     '''Disassembles binary data into a Disassembly data structure.
 
@@ -1047,7 +1092,8 @@ def disassemble(data, cpu, address, offset=0, basic=None):
             result.add_bytes(data[cur_idx:cur_idx + 1])
             cur_idx += 1
 
-    # TODO: if cpu == '45gs02': rewrite prefix sequences
+    if cpu == '45gs02':
+        redisassemble_45gs02(result)
 
     return result
 
