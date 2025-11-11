@@ -5,7 +5,8 @@ from unittest.mock import patch, mock_open
 
 from dis65 import (Disassembly, ByteBlock, Instruction, find_end_of_basic,
                    get_instructions, make_instruction_from_text, parse_addr,
-                   disassemble, make_assembler_source, disassemble_file)
+                   disassemble, make_assembler_source, disassemble_file,
+                   redisassemble_45gs02)
 
 
 class TestDis65(unittest.TestCase):
@@ -309,6 +310,63 @@ class TestDis65HighLevel(unittest.TestCase):
         disassemble_file('test.bin', address=0x2001, is_prg=False)
         call_args = mock_disassemble.call_args[0]
         self.assertEqual(call_args[4], '65')
+
+
+class TestRedisassemble45gs02(unittest.TestCase):
+
+    def test_eom_then_indirect_z(self):
+        dis = Disassembly('45gs02', 0xC000)
+        dis.add_instruction(bytes([0xEA]), 'EOM', '')
+        dis.add_instruction(bytes([0x12]), 'ORA', '($nn),Z')
+        redisassemble_45gs02(dis)
+        self.assertEqual(len(dis.contents), 1)
+        self.assertEqual(dis.contents[0].instr, 'ORA')
+        self.assertEqual(dis.contents[0].addrmode, '[$nn],Z')
+
+    def test_neg_neg_then_q_instr(self):
+        dis = Disassembly('45gs02', 0xC000)
+        dis.add_instruction(bytes([0x42]), 'NEG', 'A')
+        dis.add_instruction(bytes([0x42]), 'NEG', 'A')
+        dis.add_instruction(bytes([0xA9, 0x42]), 'LDA', '#$nn')
+        redisassemble_45gs02(dis)
+        self.assertEqual(len(dis.contents), 1)
+        self.assertEqual(dis.contents[0].instr, 'LDQ')
+        self.assertEqual(dis.contents[0].addrmode, '#$nn')
+
+    def test_no_change(self):
+        dis = Disassembly('45gs02', 0xC000)
+        dis.add_instruction(bytes([0xA9, 0x42]), 'LDA', '#$nn')
+        dis.add_instruction(bytes([0xEA]), 'NOP', '')
+        original_contents = list(dis.contents)
+        redisassemble_45gs02(dis)
+        self.assertEqual(dis.contents, original_contents)
+
+    def test_mixed_patterns(self):
+        dis = Disassembly('45gs02', 0xC000)
+        dis.add_instruction(bytes([0x42]), 'NEG', 'A')
+        dis.add_instruction(bytes([0x42]), 'NEG', 'A')
+        dis.add_instruction(bytes([0x69, 0x10]), 'ADC', '#$nn')
+        dis.add_instruction(bytes([0xEA]), 'EOM', '')
+        dis.add_instruction(bytes([0x72]), 'ADC', '($nn),Z')
+        redisassemble_45gs02(dis)
+        self.assertEqual(len(dis.contents), 2)
+        self.assertEqual(dis.contents[0].instr, 'ADCQ')
+        self.assertEqual(dis.contents[1].instr, 'ADC')
+        self.assertEqual(dis.contents[1].addrmode, '[$nn],Z')
+
+    def test_byteblock_resets_prefix(self):
+        dis = Disassembly('45gs02', 0xC000)
+        dis.add_instruction(bytes([0x42]), 'NEG', 'A')
+        dis.add_bytes(bytes([0x00]))
+        dis.add_instruction(bytes([0x42]), 'NEG', 'A')
+        dis.add_instruction(bytes([0xA9, 0x42]), 'LDA', '#$nn')
+        original_contents = list(dis.contents)
+        redisassemble_45gs02(dis)
+        self.assertEqual(len(dis.contents), 4)
+        self.assertEqual(dis.contents[0].instr, 'NEG')
+        self.assertIsInstance(dis.contents[1], ByteBlock)
+        self.assertEqual(dis.contents[2].instr, 'NEG')
+        self.assertEqual(dis.contents[3].instr, 'LDA')
 
 
 if __name__ == '__main__':
